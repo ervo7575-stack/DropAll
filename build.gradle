@@ -1,0 +1,47 @@
+
+plugins {
+    id 'fabric-loom' version '1.6.12'
+}
+
+version = '1.0.0'
+group = 'com.ervo.dropall'
+
+archivesBaseName = 'DropAll'
+
+def mcVersion = project.findProperty('minecraft_version') ?: '1.18.2'
+
+def fabricApi = mcVersion == '1.18.2'
+    ? '0.77.0+1.18.2'
+    : '0.92.2+1.20.1'
+
+def mappings = mcVersion == '1.18.2'
+    ? '1.18.2+build.4'
+    : '1.20.1+build.10'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    mappings "net.fabricmc:yarn:${mappings}:v2"
+    modImplementation 'net.fabricmc:fabric-loader:0.15.11'
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_version', mcVersion
+
+    filesMatching('fabric.mod.json') {
+        expand(
+            version: project.version,
+            minecraft_version: mcVersion
+        )
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
