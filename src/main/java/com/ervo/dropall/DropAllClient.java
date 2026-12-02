@@ -2,53 +2,43 @@
 package com.ervo.dropall;
 
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.client.MinecraftClient;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.item.ItemStack;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.screen.slot.SlotActionType;
-import org.lwjgl.glfw.GLFW;
 
 public class DropAllClient implements ClientModInitializer {
 
-    private static KeyBinding dropKey;
-
     @Override
     public void onInitializeClient() {
-        dropKey = new KeyBinding(
-            "key.dropall.drop",
-            InputUtil.Type.KEYSYM,
-            GLFW.GLFW_KEY_G,
-            "category.dropall"
-        );
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (screen instanceof InventoryScreen) {
+                ButtonWidget button = ButtonWidget.builder(
+                    net.minecraft.text.Text.literal("HER ŞEYİ AT"),
+                    btn -> {
+                        if (client.player == null || client.interactionManager == null)
+                            return;
 
-        net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper
-            .registerKeyBinding(dropKey);
+                        int syncId = client.player.currentScreenHandler.syncId;
+                        int size = client.player.currentScreenHandler.slots.size();
 
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (dropKey.wasPressed()) {
-                if (client.player == null || client.interactionManager == null)
-                    return;
-
-                if (!(client.currentScreen instanceof InventoryScreen))
-                    return;
-
-                int syncId = client.player.currentScreenHandler.syncId;
-
-                for (int i = 0; i < client.player.currentScreenHandler.slots.size(); i++) {
-                    ItemStack stack = client.player.currentScreenHandler
-                        .getSlot(i).getStack();
-
-                    if (!stack.isEmpty()) {
-                        client.interactionManager.clickSlot(
-                            syncId, i, 1,
-                            SlotActionType.THROW,
-                            client.player
-                        );
+                        for (int i = size - 1; i >= 0; i--) {
+                            if (!client.player.currentScreenHandler
+                                    .getSlot(i).getStack().isEmpty()) {
+                                client.interactionManager.clickSlot(
+                                    syncId,
+                                    i,
+                                    1,
+                                    SlotActionType.THROW,
+                                    client.player
+                                );
+                            }
+                        }
                     }
-                }
+                ).dimensions(width - 105, height / 2 + 45, 100, 20).build();
+
+                screen.addDrawableChild(button);
             }
         });
     }
