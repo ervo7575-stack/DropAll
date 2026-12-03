@@ -1,19 +1,14 @@
 
-name: Build DropAll
+name: Build DropAll 1.18.2
 
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        minecraft: ['1.18.2', '1.20.1']
 
     steps:
       - name: Checkout
@@ -27,14 +22,12 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
 
-      - name: Build
-        run: gradle build -Pminecraft_version=${{ matrix.minecraft }}
+      - name: Build Mod
+        run: chmod +x gradlew && ./gradlew build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: DropAll-${{ matrix.minecraft }}
+          name: DropAll-1.18.2
           path: build/libs/*.jar
