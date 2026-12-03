@@ -24,12 +24,10 @@ public class DropAllClient implements ClientModInitializer {
                     20,
                     Text.literal("HER ŞEYİ AT"),
                     btn -> {
-
                         if (client.player != null &&
                             client.interactionManager != null) {
 
                             for (int i = 9; i <= 44; i++) {
-
                                 client.interactionManager.clickSlot(
                                     client.player.currentScreenHandler.syncId,
                                     i,
